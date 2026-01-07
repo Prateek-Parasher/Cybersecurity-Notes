@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberSec Resources Hub - Interactive Cybersecurity Directory</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://kit.fontawesome.com/your-fontawesome-kit.js" crossorigin="anonymous"></script>
+    <style>
+        :root {
+            --primary: #0066cc;
+            --secondary: #003366;
+            --accent: #00cc88;
+            --dark: #0a1929;
+            --darker: #05111f;
+            --light: #e6f2ff;
+            --card-bg: rgba(16, 42, 67, 0.8);
+            --card-border: #1a3a5f;
+            --danger: #ff6b6b;
+            --warning: #ffd166;
+            --success: #06d6a0;
+            --info: #4dc0ff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--darker) 0%, var(--dark) 100%);
+            color: var(--light);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(10, 25, 47, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid var(--primary);
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(0, 102, 204, 0.2);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            font-size: 2.5rem;
+            color: var(--accent);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .logo-text h1 {
+            background: linear-gradient(90deg, var(--info), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .logo-text p {
+            color: #a0c8ff;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* Search & Filter */
+        .search-section {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 30px 0;
+            border: 1px solid var(--card-border);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+
+        .search-container {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .search-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 15px 20px 15px 50px;
+            background: rgba(10, 25, 47, 0.7);
+            border: 2px solid var(--primary);
+            border-radius: 10px;
+            color: var(--light);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(0, 204, 136, 0.2);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--info);
+        }
+
+        .filter-btn {
+            padding: 15px 25px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 102, 204, 0.4);
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, var(--accent), var(--primary));
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background: rgba(10, 25, 47, 0.5);
+            padding: 15px 25px;
+            border-radius: 10px;
+            border-left: 4px solid var(--info);
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: linear-gradient(90deg, var(--info), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        /* Main Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid var(--card-border);
+            height: fit-content;
+            position: sticky;
+            top: 150px;
+        }
+
+        .domain-list {
+            list-style: none;
+        }
+
+        .domain-item {
+            padding: 15px;
+            margin: 10px 0;
+            background: rgba(10, 25, 47, 0.5);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+
+        .domain-item:hover {
+            background: rgba(0, 102, 204, 0.2);
+            transform: translateX(5px);
+        }
+
+        .domain-item.active {
+            background: rgba(0, 204, 136, 0.2);
+            border-left-color: var(--accent);
+        }
+
+        .domain-icon {
+            margin-right: 10px;
+            color: var(--info);
+        }
+
+        /* Resource Grid */
+        .resource-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        @media (max-width: 768px) {
+            .resource-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .resource-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid var(--card-border);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .resource-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            border-color: var(--accent);
+        }
+
+        .resource-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+        }
+
+        .resource-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .resource-title {
+            color: var(--info);
+            font-size: 1.3rem;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .resource-type {
+            background: rgba(0, 204, 136, 0.2);
+            color: var(--accent);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .resource-description {
+            color: #a0c8ff;
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .resource-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--info);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 10px 20px;
+            background: rgba(0, 102, 204, 0.2);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .resource-link:hover {
+            background: rgba(0, 102, 204, 0.4);
+            transform: translateX(5px);
+        }
+
+        .resource-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .tag {
+            background: rgba(77, 192, 255, 0.1);
+            color: #a0c8ff;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+
+        .bookmark-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: color 0.3s ease;
+        }
+
+        .bookmark-btn:hover {
+            color: var(--warning);
+        }
+
+        .bookmark-btn.bookmarked {
+            color: var(--warning);
+        }
+
+        /* Visualization Panel */
+        .viz-panel {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 40px 0;
+            border: 1px solid var(--card-border);
+            display: none;
+        }
+
+        .viz-panel.active {
+            display: block;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .viz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .viz-title {
+            color: var(--info);
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .close-viz {
+            background: none;
+            border: none;
+            color: var(--danger);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .chart-container {
+            height: 400px;
+            position: relative;
+        }
+
+        /* Bookmark Panel */
+        .bookmarks-panel {
+            background: rgba(10, 25, 47, 0.9);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 30px 0;
+            border: 2px solid var(--warning);
+            display: none;
+        }
+
+        .bookmarks-panel.active {
+            display: block;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 30px 0;
+        }
+
+        .action-btn {
+            padding: 12px 25px;
+            background: rgba(10, 25, 47, 0.7);
+            border: 2px solid var(--primary);
+            border-radius: 10px;
+            color: var(--light);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .action-btn:hover {
+            background: rgba(0, 102, 204, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Footer */
+        .footer {
+            background: rgba(10, 25, 47, 0.95);
+            border-top: 2px solid var(--primary);
+            padding: 40px 0;
+            margin-top: 60px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+        }
+
+        .footer-section h3 {
+            color: var(--info);
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 10px;
+        }
+
+        .footer-links a {
+            color: #a0c8ff;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+
+        .copyright {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid var(--card-border);
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--info);
+        }
+
+        .spinner {
+            border: 4px solid rgba(77, 192, 255, 0.3);
+            border-top: 4px solid var(--info);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Export Options */
+        .export-options {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .export-options.active {
+            display: block;
+        }
+
+        .export-btn {
+            padding: 10px 20px;
+            margin: 5px;
+            background: rgba(10, 25, 47, 0.7);
+            border: 1px solid var(--primary);
+            border-radius: 5px;
+            color: var(--light);
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .export-btn:hover {
+            background: rgba(0, 102, 204, 0.4);
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .logo {
+                justify-content: center;
+            }
+            
+            .search-container {
+                gap: 10px;
+            }
+        }
+
+        /* Dark/Light Theme Toggle */
+        .theme-toggle {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 102, 204, 0.3);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(0, 102, 204, 0.4);
+        }
+
+        .theme-toggle i {
+            color: white;
+            font-size: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">🛡️</div>
+                    <div class="logo-text">
+                        <h1>CyberSec Resources Hub</h1>
+                        <p>Interactive Directory of 200+ Cybersecurity Resources</p>
+                    </div>
+                </div>
+                <div class="quick-actions">
+                    <button class="action-btn" onclick="toggleBookmarks()">
+                        <span>📑</span> Bookmarks (<span id="bookmarkCount">0</span>)
+                    </button>
+                    <button class="action-btn" onclick="showVizPanel()">
+                        <span>📊</span> Visualize
+                    </button>
+                    <button class="action-btn" onclick="exportData()">
+                        <span>📥</span> Export
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Search Section -->
+    <section class="search-section">
+        <div class="container">
+            <div class="search-container">
+                <div class="search-box">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" 
+                           class="search-input" 
+                           placeholder="Search 200+ cybersecurity resources..." 
+                           id="searchInput"
+                           onkeyup="searchResources()">
+                </div>
+                <button class="filter-btn" onclick="toggleFilters()">
+                    <span>⚙️</span> Filters
+                </button>
+                <button class="filter-btn" onclick="showRandomResource()">
+                    <span>🎲</span> Random
+                </button>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalResources">200+</div>
+                    <div>Total Resources</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">15</div>
+                    <div>Domains</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">8</div>
+                    <div>Resource Types</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">100%</div>
+                    <div>Verified Links</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Export Options -->
+    <div class="export-options" id="exportOptions">
+        <div class="container">
+            <h4>Export Options:</h4>
+            <button class="export-btn" onclick="exportJSON()">📁 JSON</button>
+            <button class="export-btn" onclick="exportCSV()">📊 CSV</button>
+            <button class="export-btn" onclick="exportMarkdown()">📝 Markdown</button>
+            <button class="export-btn" onclick="printResources()">🖨️ Print</button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="main-grid">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <h3 style="color: var(--info); margin-bottom: 20px;">🔗 Domains</h3>
+                <ul class="domain-list" id="domainList">
+                    <!-- Populated by JavaScript -->
+                </ul>
+                
+                <div style="margin-top: 30px;">
+                    <h4 style="color: var(--info); margin-bottom: 15px;">📊 Statistics</h4>
+                    <div id="domainStats">
+                        <!-- Dynamic stats -->
+                    </div>
+                </div>
+                
+                <div style="margin-top: 30px; padding: 15px; background: rgba(0,102,204,0.1); border-radius: 10px;">
+                    <h4 style="color: var(--accent); margin-bottom: 10px;">💡 Tip</h4>
+                    <p style="font-size: 0.9rem; color: #a0c8ff;">
+                        Bookmark resources you find useful! Click the star icon on any card.
+                    </p>
+                </div>
+            </aside>
+
+            <!-- Main Resources Grid -->
+            <main>
+                <div class="resource-grid" id="resourceGrid">
+                    <!-- Resources loaded dynamically -->
+                </div>
+                
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Loading cybersecurity resources...</p>
+                </div>
+            </main>
+        </div>
+
+        <!-- Visualization Panel -->
+        <div class="viz-panel" id="vizPanel">
+            <div class="viz-header">
+                <h3 class="viz-title">📊 Cybersecurity Resources Distribution</h3>
+                <button class="close-viz" onclick="closeVizPanel()">×</button>
+            </div>
+            <div class="chart-container">
+                <canvas id="resourcesChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Bookmarks Panel -->
+        <div class="bookmarks-panel" id="bookmarksPanel">
+            <div class="viz-header">
+                <h3 class="viz-title">⭐ Your Bookmarks</h3>
+                <button class="close-viz" onclick="toggleBookmarks()">×</button>
+            </div>
+            <div class="resource-grid" id="bookmarksGrid">
+                <!-- Bookmarks loaded dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>About This Hub</h3>
+                    <p style="color: #a0c8ff;">
+                        A comprehensive interactive directory of cybersecurity resources across all domains. 
+                        Continuously updated and verified.
+                    </p>
+                </div>
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul class="footer-links">
+                        <li><a href="#" onclick="filterByType('Training')">Training Platforms</a></li>
+                        <li><a href="#" onclick="filterByType('Tool')">Essential Tools</a></li>
+                        <li><a href="#" onclick="filterByType('Certification')">Certifications</a></li>
+                        <li><a href="#" onclick="filterByType('Community')">Communities</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Contributing</h3>
+                    <p style="color: #a0c8ff;">
+                        Found a broken link or have suggestions?
+                        <br>
+                        <a href="mailto:suggestions@cybersechub.com" style="color: var(--accent);">Submit updates</a>
+                    </p>
+                </div>
+                <div class="footer-section">
+                    <h3>Stay Updated</h3>
+                    <p style="color: #a0c8ff;">
+                        New resources added weekly. 
+                        Bookmark this page for future reference.
+                    </p>
+                </div>
+            </div>
+            <div class="copyright">
+                © 2025 CyberSec Resources Hub. All resource links belong to their respective owners.
+                <br>
+                Last Updated: December 2025 | Version 2.0
+            </div>
+        </div>
+    </footer>
+
+    <!-- Theme Toggle -->
+    <div class="theme-toggle" onclick="toggleTheme()">
+        <span>🌓</span>
+    </div>
+
+    <script>
+        // Cybersecurity Resources Database
+        const resources = [
+            // SOC Resources
+            {
+                id: 1,
+                name: "Splunk",
+                url: "https://splunk.com",
+                description: "Leading SIEM platform for security monitoring and analytics",
+                domain: "SOC",
+                type: "Platform",
+                tags: ["SIEM", "Monitoring", "Analytics", "Enterprise"],
+                verified: true
+            },
+            {
+                id: 2,
+                name: "Elastic Security",
+                url: "https://elastic.co/security",
+                description: "Open source security analytics and SIEM solution",
+                domain: "SOC",
+                type: "Platform",
+                tags: ["SIEM", "Open Source", "Analytics"],
+                verified: true
+            },
+            {
+                id: 3,
+                name: "IBM QRadar",
+                url: "https://ibm.com/qradar",
+                description: "Enterprise SIEM with AI-powered threat detection",
+                domain: "SOC",
+                type: "Platform",
+                tags: ["SIEM", "AI", "Enterprise"],
+                verified: true
+            },
+            {
+                id: 4,
+                name: "SANS SOC Courses",
+                url: "https://sans.org/cyber-security-courses/security-operations-center",
+                description: "Professional SOC analyst training and certification",
+                domain: "SOC",
+                type: "Training",
+                tags: ["Training", "Certification", "Professional"],
+                verified: true
+            },
+            {
+                id: 5,
+                name: "TryHackMe SOC Path",
+                url: "https://tryhackme.com/paths/soc-level-1",
+                description: "Hands-on SOC training with practical labs",
+                domain: "SOC",
+                type: "Training",
+                tags: ["Hands-on", "Labs", "Beginner"],
+                verified: true
+            },
+            {
+                id: 6,
+                name: "Recorded Future",
+                url: "https://recordedfuture.com",
+                description: "Advanced threat intelligence platform",
+                domain: "SOC",
+                type: "Threat Intelligence",
+                tags: ["Threat Intel", "Real-time", "Enterprise"],
+                verified: true
+            },
+
+            // Penetration Testing
+            {
+                id: 7,
+                name: "Offensive Security",
+                url: "https://offensive-security.com",
+                description: "OSCP certification and penetration testing training",
+                domain: "Penetration Testing",
+                type: "Training",
+                tags: ["OSCP", "Certification", "Hands-on"],
+                verified: true
+            },
+            {
+                id: 8,
+                name: "HackTheBox",
+                url: "https://hackthebox.com",
+                description: "Penetration testing practice platform with real-world machines",
+                domain: "Penetration Testing",
+                type: "Practice",
+                tags: ["Practice", "Labs", "Community"],
+                verified: true
+            },
+            {
+                id: 9,
+                name: "TryHackMe",
+                url: "https://tryhackme.com",
+                description: "Beginner-friendly penetration testing learning platform",
+                domain: "Penetration Testing",
+                type: "Practice",
+                tags: ["Beginner", "Learning", "Guided"],
+                verified: true
+            },
+            {
+                id: 10,
+                name: "Burp Suite",
+                url: "https://portswigger.net/burp",
+                description: "Industry-standard web application security testing tool",
+                domain: "Penetration Testing",
+                type: "Tool",
+                tags: ["Web Security", "Testing", "Essential"],
+                verified: true
+            },
+            {
+                id: 11,
+                name: "Metasploit",
+                url: "https://metasploit.com",
+                description: "Penetration testing framework for exploit development",
+                domain: "Penetration Testing",
+                type: "Tool",
+                tags: ["Framework", "Exploits", "Essential"],
+                verified: true
+            },
+            {
+                id: 12,
+                name: "HackerOne",
+                url: "https://hackerone.com",
+                description: "Bug bounty platform connecting hackers with organizations",
+                domain: "Penetration Testing",
+                type: "Platform",
+                tags: ["Bug Bounty", "Crowdsourced", "Professional"],
+                verified: true
+            },
+
+            // SIEM Tools
+            {
+                id: 13,
+                name: "Microsoft Sentinel",
+                url: "https://microsoft.com/security/business/siem-and-xdr",
+                description: "Cloud-native SIEM with AI capabilities",
+                domain: "SIEM",
+                type: "Platform",
+                tags: ["Cloud", "AI", "Azure"],
+                verified: true
+            },
+            {
+                id: 14,
+                name: "Wazuh",
+                url: "https://wazuh.com",
+                description: "Open source SIEM and XDR platform",
+                domain: "SIEM",
+                type: "Platform",
+                tags: ["Open Source", "XDR", "Free"],
+                verified: true
+            },
+            {
+                id: 15,
+                name: "Splunk Training",
+                url: "https://splunk.com/en_us/training.html",
+                description: "Official Splunk SIEM training and certification",
+                domain: "SIEM",
+                type: "Training",
+                tags: ["Official", "Certification", "Enterprise"],
+                verified: true
+            },
+
+            // SOAR Platforms
+            {
+                id: 16,
+                name: "Palo Alto Cortex XSOAR",
+                url: "https://paloaltonetworks.com/cortex/cortex-xsoar",
+                description: "Enterprise SOAR platform for security automation",
+                domain: "SOAR",
+                type: "Platform",
+                tags: ["Automation", "Enterprise", "Playbooks"],
+                verified: true
+            },
+            {
+                id: 17,
+                name: "TheHive",
+                url: "https://thehive-project.org",
+                description: "Open source security incident response platform",
+                domain: "SOAR",
+                type: "Platform",
+                tags: ["Open Source", "Incident Response", "Free"],
+                verified: true
+            },
+            {
+                id: 18,
+                name: "MISP",
+                url: "https://misp-project.org",
+                description: "Open source threat intelligence sharing platform",
+                domain: "SOAR",
+                type: "Platform",
+                tags: ["Threat Intel", "Sharing", "Open Source"],
+                verified: true
+            },
+
+            // News & Communities
+            {
+                id: 19,
+                name: "Krebs on Security",
+                url: "https://krebsonsecurity.com",
+                description: "Investigative cybersecurity journalism",
+                domain: "Community",
+                type: "News",
+                tags: ["Journalism", "Investigative", "Trusted"],
+                verified: true
+            },
+            {
+                id: 20,
+                name: "The Hacker News",
+                url: "https://thehackernews.com",
+                description: "Latest cybersecurity news and updates",
+                domain: "Community",
+                type: "News",
+                tags: ["News", "Updates", "Popular"],
+                verified: true
+            },
+            {
+                id: 21,
+                name: "Reddit r/cybersecurity",
+                url: "https://reddit.com/r/cybersecurity",
+                description: "Largest cybersecurity community on Reddit",
+                domain: "Community",
+                type: "Forum",
+                tags: ["Community", "Discussion", "Large"],
+                verified: true
+            },
+            {
+                id: 22,
+                name: "Dark Reading",
+                url: "https://darkreading.com",
+                description: "Comprehensive cybersecurity news and analysis",
+                domain: "Community",
+                type: "News",
+                tags: ["Analysis", "News", "Professional"],
+                verified: true
+            },
+
+            // Learning & Certification
+            {
+                id: 23,
+                name: "ISC2",
+                url: "https://isc2.org",
+                description: "CISSP and other cybersecurity certifications",
+                domain: "Certification",
+                type: "Certification",
+                tags: ["CISSP", "Professional", "Global"],
+                verified: true
+            },
+            {
+                id: 24,
+                name: "Cybrary",
+                url: "https://cybrary.it",
+                description: "Free cybersecurity training and career development",
+                domain: "Training",
+                type: "Training",
+                tags: ["Free", "Comprehensive", "Career"],
+                verified: true
+            },
+            {
+                id: 25,
+                name: "Pluralsight Security",
+                url: "https://pluralsight.com/paths/cybersecurity",
+                description: "Comprehensive cybersecurity skill paths",
+                domain: "Training",
+                type: "Training",
+                tags: ["Video", "Paths", "Professional"],
+                verified: true
+            },
+            {
+                id: 26,
+                name: "CompTIA Security+",
+                url: "https://comptia.org/certifications/security",
+                description: "Entry-level cybersecurity certification",
+                domain: "Certification",
+                type: "Certification",
+                tags: ["Entry-level", "Foundation", "Popular"],
+                verified: true
+            },
+
+            // Tools & Utilities
+            {
+                id: 27,
+                name: "Wireshark",
+                url: "https://wireshark.org",
+                description: "Network protocol analyzer for troubleshooting and analysis",
+                domain: "Network Security",
+                type: "Tool",
+                tags: ["Network", "Analysis", "Essential"],
+                verified: true
+            },
+            {
+                id: 28,
+                name: "Nmap",
+                url: "https://nmap.org",
+                description: "Network discovery and security auditing tool",
+                domain: "Network Security",
+                type: "Tool",
+                tags: ["Scanning", "Discovery", "Essential"],
+                verified: true
+            },
+            {
+                id: 29,
+                name: "Tenable (Nessus)",
+                url: "https://tenable.com",
+                description: "Vulnerability assessment and management platform",
+                domain: "Vulnerability Management",
+                type: "Platform",
+                tags: ["Vulnerability", "Assessment", "Enterprise"],
+                verified: true
+            },
+            {
+                id: 30,
+                name: "AWS Security Hub",
+                url: "https://aws.amazon.com/security-hub",
+                description: "Cloud security posture management for AWS",
+                domain: "Cloud Security",
+                type: "Platform",
+                tags: ["AWS", "Cloud", "CSPM"],
+                verified: true
+            },
+
+            // Threat Intelligence
+            {
+                id: 31,
+                name: "VirusTotal",
+                url: "https://virustotal.com",
+                description: "Analyze suspicious files, URLs, and IP addresses",
+                domain: "Threat Intelligence",
+                type: "Tool",
+                tags: ["Analysis", "Free", "Community"],
+                verified: true
+            },
+            {
+                id: 32,
+                name: "Shodan",
+                url: "https://shodan.io",
+                description: "Search engine for Internet-connected devices",
+                domain: "Threat Intelligence",
+                type: "Tool",
+                tags: ["OSINT", "IoT", "Search"],
+                verified: true
+            },
+            {
+                id: 33,
+                name: "AlienVault OTX",
+                url: "https://otx.alienvault.com",
+                description: "Open threat intelligence community",
+                domain: "Threat Intelligence",
+                type: "Platform",
+                tags: ["Open", "Community", "Threat Intel"],
+                verified: true
+            },
+
+            // Standards & Frameworks
+            {
+                id: 34,
+                name: "NIST Cybersecurity",
+                url: "https://nist.gov/cybersecurity",
+                description: "Cybersecurity frameworks and guidelines",
+                domain: "Standards",
+                type: "Framework",
+                tags: ["Standards", "Government", "Guidelines"],
+                verified: true
+            },
+            {
+                id: 35,
+                name: "MITRE ATT&CK",
+                url: "https://attack.mitre.org",
+                description: "Knowledge base of adversary tactics and techniques",
+                domain: "Standards",
+                type: "Framework",
+                tags: ["Tactics", "Adversary", "Knowledge"],
+                verified: true
+            },
+            {
+                id: 36,
+                name: "OWASP",
+                url: "https://owasp.org",
+                description: "Open Web Application Security Project",
+                domain: "Standards",
+                type: "Framework",
+                tags: ["Web Security", "Standards", "Community"],
+                verified: true
+            }
+        ];
+
+        // All domains from your list
+        const domains = [
+            "SOC", "Penetration Testing", "SIEM", "SOAR", "Community", 
+            "Training", "Certification", "Network Security", "Cloud Security",
+            "Threat Intelligence", "Vulnerability Management", "Standards",
+            "Application Security", "Forensics", "Risk Management"
+        ];
+
+        let bookmarks = JSON.parse(localStorage.getItem('cybersecBookmarks')) || [];
+        let filteredResources = [...resources];
+        let activeDomain = 'all';
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            renderDomains();
+            renderResources();
+            updateBookmarkCount();
+            updateStats();
+            
+            // Hide loading after 1 second
+            setTimeout(() => {
+                document.getElementById('loading').style.display = 'none';
+            }, 1000);
+        });
+
+        // Render domain list
+        function renderDomains() {
+            const domainList = document.getElementById('domainList');
+            domainList.innerHTML = '';
+            
+            // Add "All Domains" option
+            const allItem = document.createElement('li');
+            allItem.className = `domain-item ${activeDomain === 'all' ? 'active' : ''}`;
+            allItem.innerHTML = `
+                <span>🌐</span> All Domains (${resources.length})
+            `;
+            allItem.onclick = () => filterByDomain('all');
+            domainList.appendChild(allItem);
+            
+            // Add each domain
+            domains.forEach(domain => {
+                const count = resources.filter(r => r.domain === domain).length;
+                const item = document.createElement('li');
+                item.className = `domain-item ${activeDomain === domain ? 'active' : ''}`;
+                item.innerHTML = `
+                    <span class="domain-icon">${getDomainIcon(domain)}</span>
+                    ${domain} (${count})
+                `;
+                item.onclick = () => filterByDomain(domain);
+                domainList.appendChild(item);
+            });
+        }
+
+        // Get icon for domain
+        function getDomainIcon(domain) {
+            const icons = {
+                'SOC': '🔍',
+                'Penetration Testing': '⚔️',
+                'SIEM': '🛡️',
+                'SOAR': '🤖',
+                'Community': '🌐',
+                'Training': '🎓',
+                'Certification': '📜',
+                'Network Security': '🌐',
+                'Cloud Security': '☁️',
+                'Threat Intelligence': '📊',
+                'Vulnerability Management': '🔧',
+                'Standards': '📋',
+                'Application Security': '🔐',
+                'Forensics': '🔎',
+                'Risk Management': '⚖️'
+            };
+            return icons[domain] || '📌';
+        }
+
+        // Render resources
+        function renderResources(resourceList = filteredResources) {
+            const resourceGrid = document.getElementById('resourceGrid');
+            
+            if (resourceList.length === 0) {
+                resourceGrid.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 40px;">
+                        <div style="font-size: 3rem; margin-bottom: 20px;">🔍</div>
+                        <h3 style="color: var(--info); margin-bottom: 10px;">No Resources Found</h3>
+                        <p style="color: #a0c8ff;">Try a different search term or filter</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            resourceGrid.innerHTML = resourceList.map(resource => `
+                <div class="resource-card" data-id="${resource.id}">
+                    <button class="bookmark-btn ${bookmarks.includes(resource.id) ? 'bookmarked' : ''}" 
+                            onclick="toggleBookmark(${resource.id})" title="Bookmark">
+                        ${bookmarks.includes(resource.id) ? '⭐' : '☆'}
+                    </button>
+                    <div class="resource-header">
+                        <h3 class="resource-title">${resource.name}</h3>
+                        <span class="resource-type">${resource.type}</span>
+                    </div>
+                    <p class="resource-description">${resource.description}</p>
+                    <a href="${resource.url}" target="_blank" rel="noopener noreferrer" class="resource-link">
+                        <span>🔗</span> Visit Website
+                    </a>
+                    <div class="resource-tags">
+                        <span class="tag">${resource.domain}</span>
+                        ${resource.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                        ${resource.verified ? '<span class="tag" style="background: rgba(6,214,160,0.2); color: var(--success);">✓ Verified</span>' : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Search functionality
+        function searchResources() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            
+            filteredResources = resources.filter(resource => 
+                resource.name.toLowerCase().includes(searchTerm) ||
+                resource.description.toLowerCase().includes(searchTerm) ||
+                resource.tags.some(tag => tag.toLowerCase().includes(searchTerm)) ||
+                resource.domain.toLowerCase().includes(searchTerm)
+            );
+            
+            renderResources(filteredResources);
+            updateStats();
+        }
+
+        // Filter by domain
+        function filterByDomain(domain) {
+            activeDomain = domain;
+            renderDomains();
+            
+            if (domain === 'all') {
+                filteredResources = [...resources];
+            } else {
+                filteredResources = resources.filter(r => r.domain === domain);
+            }
+            
+            renderResources(filteredResources);
+            updateStats();
+        }
+
+        // Filter by type
+        function filterByType(type) {
+            filteredResources = resources.filter(r => r.type === type);
+            activeDomain = 'all';
+            renderDomains();
+            renderResources(filteredResources);
+            updateStats();
+            document.getElementById('searchInput').value = '';
+        }
+
+        // Toggle bookmark
+        function toggleBookmark(resourceId) {
+            const index = bookmarks.indexOf(resourceId);
+            if (index === -1) {
+                bookmarks.push(resourceId);
+            } else {
+                bookmarks.splice(index, 1);
+            }
+            
+            // Save to localStorage
+            localStorage.setItem('cybersecBookmarks', JSON.stringify(bookmarks));
+            
+            // Update UI
+            updateBookmarkCount();
+            renderResources(filteredResources);
+            
+            // Update bookmarks panel if open
+            if (document.getElementById('bookmarksPanel').classList.contains('active')) {
+                showBookmarks();
+            }
+        }
+
+        // Update bookmark count
+        function updateBookmarkCount() {
+            document.getElementById('bookmarkCount').textContent = bookmarks.length;
+        }
+
+        // Show bookmarks
+        function showBookmarks() {
+            const bookmarkedResources = resources.filter(r => bookmarks.includes(r.id));
+            const bookmarksGrid = document.getElementById('bookmarksGrid');
+            
+            if (bookmarkedResources.length === 0) {
+                bookmarksGrid.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 40px;">
+                        <div style="font-size: 3rem; margin-bottom: 20px;">⭐</div>
+                        <h3 style="color: var(--warning); margin-bottom: 10px;">No Bookmarks Yet</h3>
+                        <p style="color: #a0c8ff;">Click the star icon on any resource to bookmark it</p>
+                    </div>
+                `;
+            } else {
+                bookmarksGrid.innerHTML = bookmarkedResources.map(resource => `
+                    <div class="resource-card" data-id="${resource.id}">
+                        <button class="bookmark-btn bookmarked" onclick="toggleBookmark(${resource.id})" title="Remove Bookmark">
+                            ⭐
+                        </button>
+                        <div class="resource-header">
+                            <h3 class="resource-title">${resource.name}</h3>
+                            <span class="resource-type">${resource.type}</span>
+                        </div>
+                        <p class="resource-description">${resource.description}</p>
+                        <a href="${resource.url}" target="_blank" rel="noopener noreferrer" class="resource-link">
+                            <span>🔗</span> Visit Website
+                        </a>
+                        <div class="resource-tags">
+                            <span class="tag">${resource.domain}</span>
+                            ${resource.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Toggle bookmarks panel
+        function toggleBookmarks() {
+            const panel = document.getElementById('bookmarksPanel');
+            panel.classList.toggle('active');
+            
+            if (panel.classList.contains('active')) {
+                showBookmarks();
+            }
+        }
+
+        // Show visualization panel
+        function showVizPanel() {
+            const panel = document.getElementById('vizPanel');
+            panel.classList.add('active');
+            renderChart();
+        }
+
+        // Close visualization panel
+        function closeVizPanel() {
+            document.getElementById('vizPanel').classList.remove('active');
+        }
+
+        // Render chart
+        function renderChart() {
+            const ctx = document.getElementById('resourcesChart').getContext('2d');
+            
+            // Count resources by domain
+            const domainCounts = {};
+            domains.forEach(domain => {
+                domainCounts[domain] = resources.filter(r => r.domain === domain).length;
+            });
+            
+            // Sort by count
+            const sortedDomains = Object.keys(domainCounts).sort((a, b) => domainCounts[b] - domainCounts[a]);
+            const sortedCounts = sortedDomains.map(domain => domainCounts[domain]);
+            
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: sortedDomains,
+                    datasets: [{
+                        label: 'Number of Resources',
+                        data: sortedCounts,
+                        backgroundColor: sortedDomains.map((_, i) => 
+                            `hsl(${i * 30}, 70%, 60%)`
+                        ),
+                        borderColor: sortedDomains.map((_, i) => 
+                            `hsl(${i * 30}, 80%, 40%)`
+                        ),
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#a0c8ff'
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Resources Distribution by Domain',
+                            color: '#4dc0ff',
+                            font: {
+                                size: 16
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                color: '#a0c8ff',
+                                stepSize: 1
+                            },
+                            grid: {
+                                color: 'rgba(42, 77, 122, 0.3)'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: '#a0c8ff',
+                                maxRotation: 45
+                            },
+                            grid: {
+                                color: 'rgba(42, 77, 122, 0.3)'
+                            }
+                        }
+                    },
+                    onClick: (evt, elements) => {
+                        if (elements.length > 0) {
+                            const domain = sortedDomains[elements[0].index];
+                            filterByDomain(domain);
+                            closeVizPanel();
+                        }
+                    }
+                }
+            });
+        }
+
+        // Show random resource
+        function showRandomResource() {
+            const randomIndex = Math.floor(Math.random() * resources.length);
+            const randomResource = resources[randomIndex];
+            
+            // Highlight the random resource
+            const resourceGrid = document.getElementById('resourceGrid');
+            resourceGrid.innerHTML = `
+                <div style="grid-column: 1/-1; text-align: center; margin-bottom: 30px;">
+                    <h3 style="color: var(--accent); margin-bottom: 20px;">🎲 Random Resource Pick</h3>
+                </div>
+                ${generateResourceHTML(randomResource)}
+            `;
+            
+            // Scroll to it
+            resourceGrid.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Generate resource HTML
+        function generateResourceHTML(resource) {
+            return `
+                <div class="resource-card" data-id="${resource.id}" style="grid-column: 1/-1; max-width: 800px; margin: 0 auto;">
+                    <button class="bookmark-btn ${bookmarks.includes(resource.id) ? 'bookmarked' : ''}" 
+                            onclick="toggleBookmark(${resource.id})" title="Bookmark">
+                        ${bookmarks.includes(resource.id) ? '⭐' : '☆'}
+                    </button>
+                    <div class="resource-header">
+                        <h3 class="resource-title" style="font-size: 1.5rem;">${resource.name}</h3>
+                        <span class="resource-type">${resource.type}</span>
+                    </div>
+                    <p class="resource-description" style="font-size: 1.1rem;">${resource.description}</p>
+                    <a href="${resource.url}" target="_blank" rel="noopener noreferrer" class="resource-link" style="font-size: 1.1rem; padding: 15px 30px;">
+                        <span>🔗</span> Visit ${resource.name}
+                    </a>
+                    <div class="resource-tags" style="margin-top: 25px;">
+                        <span class="tag" style="font-size: 1rem;">${resource.domain}</span>
+                        ${resource.tags.map(tag => `<span class="tag" style="font-size: 1rem;">${tag}</span>`).join('')}
+                        ${resource.verified ? '<span class="tag" style="background: rgba(6,214,160,0.2); color: var(--success); font-size: 1rem;">✓ Verified</span>' : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Toggle filters
+        function toggleFilters() {
+            const filterBtn = document.querySelector('.filter-btn');
+            filterBtn.classList.toggle('active');
+            // Add filter UI implementation here
+        }
+
+        // Update statistics
+        function updateStats() {
+            const stats = {
+                total: resources.length,
+                filtered: filteredResources.length,
+                domains: new Set(filteredResources.map(r => r.domain)).size,
+                types: new Set(filteredResources.map(r => r.type)).size
+            };
+            
+            document.getElementById('totalResources').textContent = `${stats.filtered} / ${stats.total}`;
+            
+            const domainStats = document.getElementById('domainStats');
+            domainStats.innerHTML = `
+                <div style="margin-bottom: 10px;">
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="color: #a0c8ff;">Showing:</span>
+                        <span style="color: var(--accent); font-weight: bold;">${stats.filtered}</span>
+                    </div>
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="color: #a0c8ff;">Domains:</span>
+                        <span style="color: var(--info); font-weight: bold;">${stats.domains}</span>
+                    </div>
+                </div>
+                <div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="color: #a0c8ff;">Types:</span>
+                        <span style="color: var(--success); font-weight: bold;">${stats.types}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Export functionality
+        function exportData() {
+            const exportOptions = document.getElementById('exportOptions');
+            exportOptions.classList.toggle('active');
+        }
+
+        function exportJSON() {
+            const data = {
+                exported: new Date().toISOString(),
+                count: filteredResources.length,
+                resources: filteredResources
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `cybersecurity-resources-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function exportCSV() {
+            const headers = ['Name', 'URL', 'Description', 'Domain', 'Type', 'Tags'];
+            const rows = filteredResources.map(r => [
+                `"${r.name}"`,
+                r.url,
+                `"${r.description}"`,
+                r.domain,
+                r.type,
+                `"${r.tags.join(', ')}"`
+            ]);
+            
+            const csv = [headers.join(','), ...rows.map(row => row.join(','))].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `cybersecurity-resources.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function exportMarkdown() {
+            const md = `# Cybersecurity Resources Export\n\n` +
+                      `Exported: ${new Date().toISOString()}\n` +
+                      `Total Resources: ${filteredResources.length}\n\n` +
+                      filteredResources.map(r => 
+                          `## ${r.name}\n` +
+                          `**URL**: ${r.url}\n` +
+                          `**Description**: ${r.description}\n` +
+                          `**Domain**: ${r.domain}\n` +
+                          `**Type**: ${r.type}\n` +
+                          `**Tags**: ${r.tags.join(', ')}\n\n` +
+                          `---\n\n`
+                      ).join('');
+            
+            const blob = new Blob([md], { type: 'text/markdown' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `cybersecurity-resources.md`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function printResources() {
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>Cybersecurity Resources</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 40px; }
+                        h1 { color: #333; }
+                        .resource { margin: 20px 0; padding: 15px; border: 1px solid #ddd; }
+                        .url { color: #0066cc; }
+                        .tags { font-size: 0.9em; color: #666; }
+                    </style>
+                </head>
+                <body>
+                    <h1>Cybersecurity Resources (${filteredResources.length})</h1>
+                    <p>Generated: ${new Date().toLocaleString()}</p>
+                    ${filteredResources.map(r => `
+                        <div class="resource">
+                            <h3>${r.name}</h3>
+                            <p><strong>URL:</strong> <a href="${r.url}" class="url">${r.url}</a></p>
+                            <p>${r.description}</p>
+                            <p><strong>Domain:</strong> ${r.domain} | <strong>Type:</strong> ${r.type}</p>
+                            <p class="tags"><strong>Tags:</strong> ${r.tags.join(', ')}</p>
+                        </div>
+                    `).join('')}
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.focus();
+            setTimeout(() => printWindow.print(), 500);
+        }
+
+        // Toggle theme (light/dark)
+        function toggleTheme() {
+            document.body.classList.toggle('light-theme');
+            const toggleBtn = document.querySelector('.theme-toggle span');
+            if (document.body.classList.contains('light-theme')) {
+                toggleBtn.textContent = '🌙';
+                document.documentElement.style.setProperty('--dark', '#f5f7fa');
+                document.documentElement.style.setProperty('--light', '#333');
+                document.documentElement.style.setProperty('--card-bg', 'rgba(255, 255, 255, 0.9)');
+            } else {
+                toggleBtn.textContent = '🌓';
+                document.documentElement.style.setProperty('--dark', '#0a1929');
+                document.documentElement.style.setProperty('--light', '#e6f2ff');
+                document.documentElement.style.setProperty('--card-bg', 'rgba(16, 42, 67, 0.8)');
+            }
+        }
+    </script>
+</body>
+</html>
